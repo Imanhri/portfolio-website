@@ -1,142 +1,94 @@
-const openMenuBtn = document.getElementById("openMenu");
-const closeMenuBtn = document.getElementById("closeMenu");
-const mobileMenu = document.getElementById("mobileMenu");
-const teamSlider = document.getElementById("teamSlider");
-const slideLeftBtn = document.getElementById("slideLeft");
-const slideRightBtn = document.getElementById("slideRight");
+const menuSwitch = document.querySelector(".menu-switch");
+const nav = document.querySelector("#navigation");
 
-const setMobileMenuState = (isOpen) => {
-  mobileMenu.classList.toggle("active", isOpen);
-  mobileMenu.setAttribute("aria-hidden", String(!isOpen));
-  openMenuBtn.setAttribute("aria-expanded", String(isOpen));
-};
+function setMenu(open) {
+  menuSwitch.setAttribute("aria-expanded", String(open));
+  nav.classList.toggle("is-open", open);
+  if (open) nav.querySelector("a").focus();
+}
 
-const scrollToSection = (targetSelector) => {
-  const target = document.querySelector(targetSelector);
-  if (!target) return;
-  target.scrollIntoView({ behavior: "smooth", block: "start" });
-  setMobileMenuState(false);
-};
+menuSwitch.addEventListener("click", () => {
+  setMenu(!nav.classList.contains("is-open"));
+});
+document.addEventListener("click", (event) => {
+  if (!menuSwitch.contains(event.target)) setMenu(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && nav.classList.contains("is-open")) {
+    setMenu(false);
+    menuSwitch.focus();
+  }
+});
+document.addEventListener("focusin", (event) => {
+  if (!nav.contains(event.target) && !menuSwitch.contains(event.target)) setMenu(false);
+});
 
-document.querySelectorAll("[data-scroll-target]").forEach((control) => {
-  control.addEventListener("click", (event) => {
-    const targetSelector = control.getAttribute("data-scroll-target");
-    if (!targetSelector) return;
+const gallery = document.querySelector(".project-gallery");
+const viewButtons = document.querySelectorAll("[data-view]");
+for (const button of viewButtons) {
+  button.addEventListener("click", () => {
+    gallery.dataset.layout = button.dataset.view;
+    for (const option of viewButtons) {
+      option.setAttribute("aria-pressed", String(option === button));
+    }
+  });
+}
+
+const detail = document.querySelector(".detail");
+const projects = [...gallery.querySelectorAll(".project")];
+document.querySelector("#projects-title sup").textContent = `(${String(projects.length).padStart(2, "0")})`;
+let currentProject;
+
+function showProject(index) {
+  currentProject = index;
+  const project = projects[index];
+  const image = project.querySelector("img").cloneNode();
+  image.loading = "eager";
+  const media = detail.querySelector(".detail-image");
+  media.replaceChildren(image);
+  detail.querySelector(".category").textContent = project.querySelector(".caption p").textContent;
+  detail.querySelector("h2").textContent = project.querySelector("h3").textContent;
+  detail.querySelector(".description").textContent = project.querySelector(".description").textContent;
+  detail.querySelector(".pill").href = project.href;
+  const demo = detail.querySelector(".demo");
+  demo.hidden = !project.dataset.demo;
+  if (project.dataset.demo) demo.href = project.dataset.demo;
+  else demo.removeAttribute("href");
+  if (!detail.open) detail.showModal();
+  detail.scrollTop = 0;
+}
+
+projects.forEach((project, index) => {
+  project.setAttribute("aria-haspopup", "dialog");
+  project.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    scrollToSection(targetSelector);
+    showProject(index);
   });
 });
-
-openMenuBtn.addEventListener("click", () => setMobileMenuState(true));
-closeMenuBtn.addEventListener("click", () => setMobileMenuState(false));
-
-window.closeMenuFunc = () => setMobileMenuState(false);
-
-slideLeftBtn.addEventListener("click", () => {
-  teamSlider.scrollBy({ left: -400, behavior: "smooth" });
+detail.querySelector(".next").addEventListener("click", () => {
+  showProject((currentProject + 1) % projects.length);
+});
+detail.querySelector(".close").addEventListener("click", () => detail.close());
+detail.addEventListener("click", (event) => {
+  if (event.target === detail) detail.close();
 });
 
-slideRightBtn.addEventListener("click", () => {
-  teamSlider.scrollBy({ left: 400, behavior: "smooth" });
-});
-
-// Custom Cursor Implementation
-const innerCursor = document.querySelector(".inner-cursor");
-const outerCursor = document.querySelector(".outer-cursor");
-const teamCards = document.querySelectorAll(".team-card");
-const introBtns = document.querySelectorAll(".intro-btn");
-
-let activeSnappedElement = null;
-
-document.addEventListener("mousemove", moveCursor);
-
-function moveCursor(e) {
-  let x = e.clientX;
-  let y = e.clientY;
-
-  innerCursor.style.left = `${x}px`;
-  innerCursor.style.top = `${y}px`;
-
-  if (activeSnappedElement) {
-    const rect = activeSnappedElement.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    outerCursor.style.left = `${centerX}px`;
-    outerCursor.style.top = `${centerY}px`;
-    outerCursor.style.width = `${rect.width}px`;
-    outerCursor.style.height = `${rect.height}px`;
-  } else {
-    outerCursor.style.left = `${x}px`;
-    outerCursor.style.top = `${y}px`;
+const copyButton = document.querySelector(".copy");
+const copyStatus = document.querySelector(".email-row [role=status]");
+let statusTimer;
+copyButton.addEventListener("click", async () => {
+  const email = document.querySelector(".email-row a").textContent.trim();
+  try {
+    await navigator.clipboard.writeText(email);
+    copyStatus.textContent = "Copied!";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector(".email-row a"));
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    copyStatus.textContent = "Email selected";
   }
-}
-
-// Update cursor position during scrolling/sliding to keep it locked to the active snapped element
-const updateSnappedPosition = () => {
-  if (activeSnappedElement) {
-    const rect = activeSnappedElement.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    outerCursor.style.left = `${centerX}px`;
-    outerCursor.style.top = `${centerY}px`;
-    outerCursor.style.width = `${rect.width}px`;
-    outerCursor.style.height = `${rect.height}px`;
-  }
-};
-
-window.addEventListener("scroll", updateSnappedPosition, { passive: true });
-if (teamSlider) {
-  teamSlider.addEventListener("scroll", updateSnappedPosition, {
-    passive: true,
-  });
-}
-
-// Helper to set up snapping effect for elements
-const setupSnapping = (elements) => {
-  if (!outerCursor || !innerCursor || elements.length === 0) return;
-
-  elements.forEach((element) => {
-    element.addEventListener("mouseenter", () => {
-      activeSnappedElement = element;
-      outerCursor.classList.add("snapped");
-
-      const rect = element.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-
-      outerCursor.style.left = `${centerX}px`;
-      outerCursor.style.top = `${centerY}px`;
-      outerCursor.style.width = `${rect.width}px`;
-      outerCursor.style.height = `${rect.height}px`;
-
-      // Match element's border radius dynamically and set custom color/border
-      const computedRadius = window.getComputedStyle(element).borderRadius;
-      outerCursor.style.borderRadius = computedRadius;
-      outerCursor.style.borderColor = "#e25c3d";
-      outerCursor.style.borderWidth = "3px";
-
-      // Shrink inner cursor dot scale
-      innerCursor.style.transform = "translate(-50%, -50%) scale(0.5)";
-    });
-
-    element.addEventListener("mouseleave", () => {
-      activeSnappedElement = null;
-      outerCursor.classList.remove("snapped");
-
-      // Reset styles so CSS transitions handle the collapse smoothly
-      outerCursor.style.width = "";
-      outerCursor.style.height = "";
-      outerCursor.style.borderRadius = "";
-      outerCursor.style.borderColor = "";
-      outerCursor.style.borderWidth = "";
-
-      innerCursor.style.transform = "";
-    });
-  });
-};
-
-// Apply snapping effect to team cards and the intro button
-setupSnapping(teamCards);
-setupSnapping(introBtns);
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { copyStatus.textContent = ""; }, 2200);
+});
