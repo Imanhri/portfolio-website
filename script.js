@@ -2,6 +2,7 @@ const menuSwitch = document.querySelector(".menu-switch");
 const nav = document.querySelector("#navigation");
 
 function setMenu(open) {
+  if (nav.classList.contains("is-open") === open) return;
   menuSwitch.setAttribute("aria-expanded", String(open));
   nav.classList.toggle("is-open", open);
   if (open) nav.querySelector("a").focus();
@@ -27,6 +28,7 @@ const gallery = document.querySelector(".project-gallery");
 const viewButtons = document.querySelectorAll("[data-view]");
 for (const button of viewButtons) {
   button.addEventListener("click", () => {
+    if (gallery.dataset.layout === button.dataset.view) return;
     gallery.dataset.layout = button.dataset.view;
     for (const option of viewButtons) {
       option.setAttribute("aria-pressed", String(option === button));
@@ -39,6 +41,28 @@ const projects = [...gallery.querySelectorAll(".project")];
 document.querySelector("#projects-title sup").textContent = `(${String(projects.length).padStart(2, "0")})`;
 let currentProject;
 
+function setProjectLink(link, url) {
+  // Only enable a link when this project supplies a valid HTTPS destination.
+  let destination = null;
+  if (url) {
+    try {
+      destination = new URL(url);
+    } catch {
+      // Leave malformed links disabled.
+    }
+  }
+  link.hidden = destination?.protocol !== "https:";
+  if (!link.hidden) {
+    link.href = destination.href;
+    link.target = "_blank";
+    link.rel = "noopener";
+    return;
+  }
+  link.removeAttribute("href");
+  link.removeAttribute("target");
+  link.removeAttribute("rel");
+}
+
 function showProject(index) {
   currentProject = index;
   const project = projects[index];
@@ -49,16 +73,14 @@ function showProject(index) {
   detail.querySelector(".category").textContent = project.querySelector(".caption p").textContent;
   detail.querySelector("h2").textContent = project.querySelector("h3").textContent;
   detail.querySelector(".description").textContent = project.querySelector(".description").textContent;
-  detail.querySelector(".pill").href = project.href;
-  const demo = detail.querySelector(".demo");
-  demo.hidden = !project.dataset.demo;
-  if (project.dataset.demo) demo.href = project.dataset.demo;
-  else demo.removeAttribute("href");
+  setProjectLink(detail.querySelector(".pill"), project.href);
+  setProjectLink(detail.querySelector(".demo"), project.dataset.demo);
   if (!detail.open) detail.showModal();
   detail.scrollTop = 0;
 }
 
 projects.forEach((project, index) => {
+  if (typeof detail.showModal !== "function") return;
   project.setAttribute("aria-haspopup", "dialog");
   project.addEventListener("click", (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -75,18 +97,20 @@ detail.addEventListener("click", (event) => {
 });
 
 const copyButton = document.querySelector(".copy");
+const emailLink = document.querySelector(".email-row a");
 const copyStatus = document.querySelector(".email-row [role=status]");
 let statusTimer;
 copyButton.addEventListener("click", async () => {
-  const email = document.querySelector(".email-row a").textContent.trim();
+  const email = emailLink.textContent.trim();
   try {
     await navigator.clipboard.writeText(email);
     copyStatus.textContent = "Copied!";
   } catch {
     const range = document.createRange();
-    range.selectNodeContents(document.querySelector(".email-row a"));
-    window.getSelection().removeAllRanges();
-    window.getSelection().addRange(range);
+    range.selectNodeContents(emailLink);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
     copyStatus.textContent = "Email selected";
   }
   clearTimeout(statusTimer);

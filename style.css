@@ -577,6 +577,7 @@ html:has(.detail[open]) { overflow: hidden; }
 }
 .detail .close:hover { background: var(--surface); }
 .detail-actions { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 26px; }
+.detail-actions .pill[hidden] { display: none; }
 .next .icon { rotate: -90deg; }
 .next:hover .icon { transform: translateY(3px); }
 
@@ -604,9 +605,8 @@ html:has(.detail[open]) { overflow: hidden; }
 
 @media (max-width: 999px) {
   :root { --gutter: 5vw; }
-  nav { gap: 26px; }
   .site-header { grid-template-columns: auto 1fr auto; }
-  nav { justify-content: center; }
+  nav { gap: 26px; justify-content: center; }
   .hero-inner { min-height: 535px; padding-block: 108px 44px; }
   h1 { font-size: 11vw; }
   .portrait { height: 91%; top: 13%; left: 74%; }
@@ -710,7 +710,6 @@ html:has(.detail[open]) { overflow: hidden; }
   .layout-switch span { display: none; }
   .layout-switch .icon { width: 16px; height: 16px; }
   .project-gallery { grid-template-columns: minmax(0, 1fr); gap: 30px; }
-  .preview { aspect-ratio: 1.5; }
   .project-arrow { right: 12px; top: 12px; width: 35px; }
   .caption { margin-top: 14px; }
   .caption p { font-size: .91rem; margin-top: 3px; }

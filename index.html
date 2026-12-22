@@ -2,14 +2,34 @@
 <html lang="en" id="top">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Iman Heydari, Software Design student in Hanau, Germany. Explore my projects in game development, web design, and software engineering." />
     <title>Iman Heydari — Software Design Student</title>
+    <link rel="canonical" href="https://imanheydari.com/" />
     <link rel="icon" href="photos/mark.svg" type="image/svg+xml" />
     <link rel="preload" href="photos/portrait.webp" as="image" fetchpriority="high" />
     <script src="theme.js"></script>
     <link rel="stylesheet" href="style.css" />
     <script src="script.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://imanheydari.com/",
+        "mainEntity": {
+          "@type": "Person",
+          "name": "Iman Heydari",
+          "url": "https://imanheydari.com/",
+          "sameAs": [
+            "https://github.com/Imanhri",
+            "https://www.instagram.com/imaneheydari",
+            "https://linktr.ee/Imaneheydari"
+          ]
+        }
+      }
+    </script>
   </head>
   <body>
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -140,18 +160,18 @@
         <div class="section-header">
           <h2 id="projects-title">Selected projects<sup></sup></h2>
           <div class="layout-switch" role="group" aria-label="Project layout">
-            <button type="button" aria-pressed="true" data-view="grid" aria-label="Grid view">
+            <button type="button" aria-pressed="true" aria-controls="project-gallery" data-view="grid" aria-label="Grid view">
               <svg class="icon" aria-hidden="true"><use href="#grid"/></svg><span>Grid</span>
             </button>
-            <button type="button" aria-pressed="false" data-view="list" aria-label="List view">
+            <button type="button" aria-pressed="false" aria-controls="project-gallery" data-view="list" aria-label="List view">
               <svg class="icon" aria-hidden="true"><use href="#list"/></svg><span>List</span>
             </button>
           </div>
         </div>
-        <div class="project-gallery" data-layout="grid">
+        <div class="project-gallery" id="project-gallery" data-layout="grid">
           <a class="project" href="https://github.com/Imanhri/memorycardgame_godot">
             <div class="preview">
-              <img src="photos/kdsch.webp" alt="Pixel art title screen of the memory game" width="1120" height="632" decoding="async" />
+              <img src="photos/kdsch.webp" alt="Pixel art title screen of the memory game" width="1120" height="632" loading="lazy" decoding="async" />
             </div>
             <div class="caption">
               <h3>Klick dich schlau</h3>
@@ -307,7 +327,7 @@
       </section>
     </main>
 
-    <dialog aria-labelledby="detail-title" class="detail">
+    <dialog aria-labelledby="detail-title" aria-describedby="detail-description" class="detail">
       <button class="close circle" type="button" aria-label="Close project" autofocus>
         <svg class="icon" aria-hidden="true"><use href="#cross"/></svg>
       </button>
@@ -315,10 +335,10 @@
       <div class="detail-body">
         <p class="category"></p>
         <h2 id="detail-title" aria-live="polite"></h2>
-        <p class="description"></p>
-        <a class="demo" target="_blank" rel="noopener" hidden>Visit live site <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <p class="description" id="detail-description"></p>
+        <a class="demo" hidden>Visit live site <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
         <div class="detail-actions">
-          <a class="pill" target="_blank" rel="noopener">View on GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="pill">View on GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
           <button type="button" class="text-link next">Next project <svg class="icon" aria-hidden="true"><use href="#down"/></svg></button>
         </div>
       </div>

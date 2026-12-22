@@ -1,9 +1,21 @@
+// Local file previews cannot make the anonymous CORS request a font preload requires.
+if (location.protocol !== "file:") {
+  const font = document.createElement("link");
+  font.rel = "preload";
+  font.as = "font";
+  font.type = "font/woff2";
+  font.crossOrigin = "anonymous";
+  font.href = new URL("fonts/geist.woff2", document.currentScript.src);
+  document.head.append(font);
+}
+
 // Set the page colors before the stylesheet loads, including on blog posts.
 const root = document.documentElement;
 const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 let savedTheme;
 try {
-  savedTheme = localStorage.getItem("theme");
+  const stored = localStorage.getItem("theme");
+  if (stored === "dark" || stored === "light") savedTheme = stored;
 } catch {
   // Private browsing may disable storage.
 }
@@ -19,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
     button.setAttribute("aria-label", `Switch to ${next} mode`);
   }
 
-  updateTheme(root.dataset.theme);
+  updateTheme(savedTheme || systemPreference());
   systemTheme.addEventListener("change", () => {
     if (!savedTheme) updateTheme(systemPreference());
   });
